@@ -31,11 +31,13 @@ requires = [
 
 [tool.briefcase.app.temptracker.android]
 requires = [
-    # Toga's Material buttons aren't released yet, so use the android-material-button
-    # worktree. Restore "toga-android~=0.5.0" once a release includes them.
-    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/travertino",
-    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/core",
-    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/android",
+    # Toga's Material buttons aren't released yet, so use the branch from
+    # https://github.com/beeware/toga/pull/4914. Restore "toga-android~=0.5.0"
+    # once a release includes them. toga-core and travertino must come from the
+    # same branch, because each Toga package pins the others to its own version.
+    "travertino @ git+https://github.com/kattni/toga.git@android-material-button#subdirectory=travertino",
+    "toga-core @ git+https://github.com/kattni/toga.git@android-material-button#subdirectory=core",
+    "toga-android @ git+https://github.com/kattni/toga.git@android-material-button#subdirectory=android",
 ]
 base_theme = "Theme.Material3.DayNight"  # Follows the system's dark mode.
 primary_color = "#5B2A8C"
