@@ -1,0 +1,26 @@
+# ThermoWorks' own app: their software, kept local only.
+ThermoWorks Health.app/
+*.xapk
+
+# Captures hold personal health data. Databases might too.
+captures/
+*.sqlite3
+
+# A separate project.
+waggledance/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Briefcase
+build/
+dist/
+logs/
+.briefcase/
+
+# macOS
+.DS_Store

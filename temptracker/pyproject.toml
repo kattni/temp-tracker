@@ -1,0 +1,52 @@
+[tool.briefcase]
+project_name = "temptracker"
+bundle = "com.example"
+version = "0.0.1"
+license.file = "LICENSE"
+
+[tool.briefcase.app.temptracker]
+formal_name = "Temp Tracker"
+description = "Record temperatures from a ThermoWorks WAND Blue thermometer."
+sources = [
+    "src/temptracker",
+]
+test_sources = [
+    "tests",
+]
+requires = [
+    "caerulea @ git+https://github.com/kattni/caerulea.git@af38a3695c22421cb8b2ac07b23f7c333265731a",
+]
+test_requires = [
+    "pytest",
+]
+icon = "icons/temptracker"
+permission.bluetooth = "Temp Tracker uses Bluetooth to receive readings from your thermometer."
+
+# macOS is only for development (`briefcase dev`); the app ships on Android.
+[tool.briefcase.app.temptracker.macOS]
+requires = [
+    "toga-cocoa~=0.5.0",
+    "std-nslog~=1.0.3",
+]
+
+[tool.briefcase.app.temptracker.android]
+requires = [
+    # Toga's Material buttons aren't released yet, so use the android-material-button
+    # worktree. Restore "toga-android~=0.5.0" once a release includes them.
+    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/travertino",
+    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/core",
+    "/Users/kattni/BeeWare/toga/.claude/worktrees/android-material-button/android",
+]
+base_theme = "Theme.Material3.DayNight"  # Follows the system's dark mode.
+primary_color = "#5B2A8C"
+primary_color_dark = "#3D1A60"
+accent_color = "#8E1C6C"
+splash_background_color = "#5B2A8C"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.13.0",
+]
+# caerulea's Bluetooth callbacks subclass abstract Java classes, which
+# Chaquopy generates at build time.
+build_gradle_extra_content = """
+chaquopy.defaultConfig.staticProxy("caerulea.backends.android_proxies")
+"""
