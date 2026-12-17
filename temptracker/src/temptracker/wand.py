@@ -81,7 +81,7 @@ async def readings(central: Central, status: Callable[[str, str], None]) -> Asyn
     `LOST`) and a short description whenever the state changes.
     """
     while True:
-        status(SEARCHING, "Looking for your Wand. Press its button to wake it.")
+        status(SEARCHING, "Looking for your thermometer. Press its button to wake it.")
         try:
             advertisement = await central.find(name=NAME, timeout=None)
             status(CONNECTING, "Connecting…")
@@ -96,6 +96,6 @@ async def readings(central: Central, status: Callable[[str, str], None]) -> Asyn
                         for line in buffer.feed(data):
                             yield replace(parse(line), early=early)
         except (BluetoothError, TimeoutError) as exc:
-            status(LOST, f"Lost the Wand: {exc}")
+            status(LOST, f"Lost the thermometer: {exc}")
             # Android allows 5 scan starts per 30 seconds; don't spin.
             await asyncio.sleep(7)

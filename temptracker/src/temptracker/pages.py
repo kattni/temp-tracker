@@ -152,7 +152,7 @@ class NowPage(Page):
         self.status = toga.Label("Starting Bluetooth…", style=Pack(color=theme.MUTED, flex=1))
         self.kicker = toga.Label("", style=Pack(font_size=11, font_weight=BOLD, color=theme.MUTED, text_align=CENTER))
         self.big = toga.Label("—", style=Pack(font_size=56, font_weight=BOLD, color=theme.MUTED, text_align=CENTER))
-        self.caption = toga.Label("Take a reading with your Wand.", style=Pack(color=theme.MUTED, text_align=CENTER))
+        self.caption = toga.Label("Take a reading with your thermometer.", style=Pack(color=theme.MUTED, text_align=CENTER))
         self.person = PersonChoice(app, on_change=self.person_changed)
         self.location = location_choice(app.store.get("wand_location", "forehead"))
         self.location.on_change = lambda w: app.store.set("wand_location", w.value.key)
@@ -191,7 +191,7 @@ class NowPage(Page):
             self.kicker.text = "NOT SAVED"
             self.big.text = str(wand_reading)
             self.big.style.color = theme.ACCENT
-            self.caption.text = theme.wrap(f"The Wand sent “{wand_reading}”, which {what}. Not saved.", theme.CARD_INSET)
+            self.caption.text = theme.wrap(f"The thermometer sent “{wand_reading}”, which {what}. Not saved.", theme.CARD_INSET)
             return
         if is_replay(wand_reading, self.app.store.latest_wand_reading(), datetime.now(timezone.utc)):
             log.info("Ignoring the Wand replaying a reading already saved: %s", wand_reading)
@@ -213,7 +213,7 @@ class NowPage(Page):
             self.kicker.text = ""
             self.big.text = "—"
             self.big.style.color = theme.MUTED
-            self.caption.text = "Take a reading with your Wand."
+            self.caption.text = "Take a reading with your thermometer."
             return
         self.kicker.text = "JUST SAVED" if saved else "LAST READING"
         self.big.text = format_temp(reading.value, reading.unit, self.app.display_unit)
@@ -508,7 +508,7 @@ class ReadingForm(Page):
         self.note = toga.MultilineTextInput(value=reading.note if reading else "", placeholder="Symptoms, medicine…",
                                             style=Pack(height=110))
         self.error = toga.Label("", style=Pack(color=theme.HIGH))
-        source = {"wand": "From the Wand", "manual": "Added by hand", "import": "Imported"}
+        source = {"wand": "From the thermometer", "manual": "Added by hand", "import": "Imported"}
         widgets = [
             back_button(self, "‹ Cancel"),
             theme.title("Edit reading" if reading else "Add a reading"),
