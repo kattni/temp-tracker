@@ -1,9 +1,9 @@
 # Temp Tracker
 
 A temperature diary for the ThermoWorks WAND Blue thermometer. Temp Tracker
-receives readings from the Wand over Bluetooth and keeps them for each person,
-with a summary and a chart for each one. It was written to replace the official
-ThermoWorks Health app.
+receives readings from the thermometer over Bluetooth and keeps them for each
+person, with a summary and a chart for each one. It was written to replace the
+official ThermoWorks Health app.
 
 It's an Android app written in Python with [Toga](https://github.com/beeware/toga)
 and built with [Briefcase](https://github.com/beeware/briefcase).
@@ -16,15 +16,15 @@ Early and personal: version 0.0.1, Android only, installed by building it from
 source. Two of its dependencies come from GitHub rather than PyPI:
 
 - [caerulea](https://github.com/kattni/caerulea), the Bluetooth Low Energy
-  library it uses to talk to the Wand, pinned to a commit on `main`.
+  library it uses to talk to the thermometer, pinned to a commit on `main`.
 - Toga, from the branch for [beeware/toga#4914](https://github.com/beeware/toga/pull/4914),
-  which adds Material buttons on Android. Once a Toga release includes them,
-  the app can go back to `toga-android~=0.5.0`.
+  which adds Material buttons on Android. That's now merged and released in
+  Toga 0.6.0, but the app hasn't switched to the release yet.
 
 ## What it does
 
-- **Now** connects to the Wand when you press its button and shows each reading
-  as it arrives. Choose who the reading is for and where it was taken
+- **Now** connects to the thermometer when you press its button and shows each
+  reading as it arrives. Choose who the reading is for and where it was taken
   (forehead, armpit, oral, rectal or other). You can add a note to the latest
   reading, undo it, or add a reading by hand.
 - **People** shows each person's highest and average temperature, how many
