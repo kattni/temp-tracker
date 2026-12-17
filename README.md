@@ -13,13 +13,9 @@ Temp Tracker isn't made by or affiliated with ThermoWorks.
 ## Status
 
 Early and personal: version 0.0.1, Android only, installed by building it from
-source. Two of its dependencies come from GitHub rather than PyPI:
-
-- [caerulea](https://github.com/kattni/caerulea), the Bluetooth Low Energy
-  library it uses to talk to the thermometer, pinned to a commit on `main`.
-- Toga, from the branch for [beeware/toga#4914](https://github.com/beeware/toga/pull/4914),
-  which adds Material buttons on Android. That's now merged and released in
-  Toga 0.6.0, but the app hasn't switched to the release yet.
+source. One of its dependencies comes from GitHub rather than PyPI:
+[caerulea](https://github.com/kattni/caerulea), the Bluetooth Low Energy library
+it uses to talk to the thermometer, pinned to a commit on `main`.
 
 ## What it does
 
@@ -58,11 +54,6 @@ cd temptracker
 ```bash
 briefcase run android
 ```
-
-The Toga requirements follow a branch, not a fixed commit. To pick up new
-commits on it, delete `temptracker/build/temptracker/android/gradle/app/build/python/pip`
-and build again. Otherwise Chaquopy treats its requirements as already
-installed, even after `briefcase build android -r`.
 
 `pyproject.toml` also has a macOS configuration, used only for development
 with `briefcase dev`.
