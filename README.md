@@ -1,17 +1,20 @@
 # Temp Tracker
 
-A temperature diary for the ThermoWorks WAND Blue and Beurer FT 95
-thermometers. Temp Tracker receives readings from the thermometer over Bluetooth
-and keeps them for each person, with a summary and a chart for each one. It was
-written to replace the official ThermoWorks Health app.
+A temperature diary for the ThermoWorks WAND Blue, Beurer FT 95, and Kinsa Smart
+Ear thermometers. Temp Tracker receives readings from the thermometer over
+Bluetooth and keeps them for each person, with a summary and a chart for each
+one. It was written to replace the official ThermoWorks Health app.
 
 It should also work with other thermometers that use Bluetooth's standard Health
 Thermometer service, but only the FT 95 has been tested.
 
+If a Kinsa shows "APP" instead of taking a reading, quickly double-click its
+button.
+
 It's an Android app written in Python with [Toga](https://github.com/beeware/toga)
 and built with [Briefcase](https://github.com/beeware/briefcase).
 
-Temp Tracker isn't made by or affiliated with ThermoWorks or Beurer.
+Temp Tracker isn't made by or affiliated with ThermoWorks, Beurer, or Kinsa.
 
 ## Status
 
@@ -24,7 +27,7 @@ it uses to talk to the thermometer, pinned to a commit on `main`.
 
 - **Now** connects to the thermometer when you press its button and shows each
   reading as it arrives. Choose who the reading is for and where it was taken
-  (forehead, armpit, oral, rectal or other). You can add a note to the latest
+  (forehead, ear, armpit, oral, rectal, or other). You can add a note to the latest
   reading, undo it, or add a reading by hand.
 - **People** shows each person's highest and average temperature, how many
   readings they have, a chart, and their readings. Readings and people can be

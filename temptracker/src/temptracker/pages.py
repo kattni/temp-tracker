@@ -597,9 +597,9 @@ class SettingsPage(Page):
             theme.button("Import from a file…", self.import_file),
             self.import_status,
             theme.heading("About"),
-            theme.note(f"{app.formal_name} {app.version}. Works with the ThermoWorks WAND Blue "
-                       "and the Beurer FT 95, and should work with other thermometers that use Bluetooth's "
-                       "Health Thermometer service. Not made by or affiliated with ThermoWorks or Beurer."),
+            theme.note(f"{app.formal_name} {app.version}. Works with the ThermoWorks WAND Blue, "
+                       "Beurer FT 95, and Kinsa Smart Ear, and should work with other thermometers that use Bluetooth's "
+                       "Health Thermometer service. Not made by or affiliated with ThermoWorks, Beurer, or Kinsa."),
             scroll=True,
         )
 

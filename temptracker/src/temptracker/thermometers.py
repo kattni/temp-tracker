@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator, Callable
 
 from caerulea import Advertisement, BluetoothError, Central
 
-from . import health_thermometer, wand
+from . import health_thermometer, kinsa, wand
 from .wand import Reading
 
 #: Connection states, passed to the `status` callback of `readings()`.
@@ -21,6 +21,8 @@ def protocol(advertisement: Advertisement):
         return wand
     if health_thermometer.SERVICE in advertisement.service_uuids:
         return health_thermometer
+    if kinsa.SERVICE in advertisement.service_uuids:
+        return kinsa
     return None
 
 

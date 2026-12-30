@@ -6,7 +6,7 @@ license.file = "LICENSE"
 
 [tool.briefcase.app.temptracker]
 formal_name = "Temp Tracker"
-description = "Record temperatures from a ThermoWorks WAND Blue or Beurer FT 95 thermometer."
+description = "Record temperatures from a ThermoWorks WAND Blue, Beurer FT 95, or Kinsa Smart Ear thermometer."
 sources = [
     "src/temptracker",
 ]
