@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import re
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
-from caerulea import BluetoothError, Central
+from caerulea import Connection
 
 NAME = "TW_WANDBLUE"
 TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
@@ -18,16 +18,13 @@ EARLY_SECONDS = 1.5
 #: How old the last saved reading can be for an early match to count as a replay.
 REPLAY_WINDOW = timedelta(minutes=10)
 
-#: Connection states, passed to the `status` callback of `readings()`.
-SEARCHING, CONNECTING, CONNECTED, LOST = "searching", "connecting", "connected", "lost"
-
 _READING = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\*([FC])\s*$")
 
 
 @dataclass(frozen=True)
 class Reading:
-    """One line from the Wand. `value` is None when the line isn't a number
-    (the out-of-range messages haven't been decoded yet)."""
+    """What a thermometer sent. `value` is None when it isn't a number (the
+    Wand's out-of-range messages haven't been decoded yet)."""
 
     text: str
     value: float | None = None
@@ -35,6 +32,9 @@ class Reading:
     #: True if it arrived so soon after subscribing that it can't be a new
     #: measurement: the Wand replays its last reading when reconnected.
     early: bool = False
+    #: When it was taken, if the thermometer says. The Wand doesn't.
+    taken: datetime | None = None
+    source: str = "wand"
 
     def __str__(self) -> str:
         if self.value is None:
@@ -74,28 +74,12 @@ class LineBuffer:
         return [line.decode("ascii", "replace") for line in lines if line]
 
 
-async def readings(central: Central, status: Callable[[str, str], None]) -> AsyncIterator[Reading]:
-    """Yield readings forever, reconnecting each time the Wand wakes up.
-
-    `status` is called with a state (`SEARCHING`, `CONNECTING`, `CONNECTED` or
-    `LOST`) and a short description whenever the state changes.
-    """
-    while True:
-        status(SEARCHING, "Looking for your thermometer. Press its button to wake it.")
-        try:
-            advertisement = await central.find(name=NAME, timeout=None)
-            status(CONNECTING, "Connecting…")
-            async with await central.connect(advertisement) as conn:
-                status(CONNECTED, "Connected. Take a reading.")
-                buffer = LineBuffer()
-                loop = asyncio.get_running_loop()
-                async with conn.subscribe(TX) as notifications:
-                    subscribed = loop.time()
-                    async for data in notifications:
-                        early = loop.time() - subscribed < EARLY_SECONDS
-                        for line in buffer.feed(data):
-                            yield replace(parse(line), early=early)
-        except (BluetoothError, TimeoutError) as exc:
-            status(LOST, f"Lost the thermometer: {exc}")
-            # Android allows 5 scan starts per 30 seconds; don't spin.
-            await asyncio.sleep(7)
+async def receive(conn: Connection) -> AsyncIterator[Reading]:
+    buffer = LineBuffer()
+    loop = asyncio.get_running_loop()
+    async with conn.subscribe(TX) as notifications:
+        subscribed = loop.time()
+        async for data in notifications:
+            early = loop.time() - subscribed < EARLY_SECONDS
+            for line in buffer.feed(data):
+                yield replace(parse(line), early=early)

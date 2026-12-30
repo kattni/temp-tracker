@@ -1,14 +1,17 @@
 # Temp Tracker
 
-A temperature diary for the ThermoWorks WAND Blue thermometer. Temp Tracker
-receives readings from the thermometer over Bluetooth and keeps them for each
-person, with a summary and a chart for each one. It was written to replace the
-official ThermoWorks Health app.
+A temperature diary for the ThermoWorks WAND Blue and Beurer FT 95
+thermometers. Temp Tracker receives readings from the thermometer over Bluetooth
+and keeps them for each person, with a summary and a chart for each one. It was
+written to replace the official ThermoWorks Health app.
+
+It should also work with other thermometers that use Bluetooth's standard Health
+Thermometer service, but only the FT 95 has been tested.
 
 It's an Android app written in Python with [Toga](https://github.com/beeware/toga)
 and built with [Briefcase](https://github.com/beeware/briefcase).
 
-Temp Tracker isn't made by or affiliated with ThermoWorks.
+Temp Tracker isn't made by or affiliated with ThermoWorks or Beurer.
 
 ## Status
 

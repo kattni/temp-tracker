@@ -17,7 +17,7 @@ LOCATIONS = {
     "rectal": "Rectal",
     "other": "Other",
 }
-SOURCES = ("wand", "manual", "import")
+SOURCES = ("wand", "health", "manual", "import")
 
 PERSON_COLORS = ["#5B2A8C", "#8E1C6C", "#2A9D8F", "#D9822B", "#577590", "#7A9E3B"]
 #: Person colors from the old indigo-and-amber palette, and what replaced them.

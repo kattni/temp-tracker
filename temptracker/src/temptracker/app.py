@@ -10,7 +10,7 @@ from toga.style import Pack
 
 from caerulea import BluetoothError, Central
 
-from . import stats, theme, wand
+from . import stats, theme, thermometers
 from .pages import NowPage, PeoplePage, PersonForm, PersonPage, SettingsPage, Stack
 from .store import Store
 from .units import DEFAULT_HIGH_C, F
@@ -86,7 +86,7 @@ class TempTracker(toga.App):
             widget.content.index(widget.current_tab), self.now_stack
         ).refresh()
 
-    # The Wand.
+    # The thermometers.
 
     async def on_running(self):
         self.central = Central()
@@ -95,9 +95,9 @@ class TempTracker(toga.App):
         except BluetoothError as exc:
             self.now.set_status("error", f"Bluetooth isn't available: {exc}")
             return
-        async for reading in wand.readings(self.central, self.set_status):
+        async for reading in thermometers.readings(self.central, self.set_status):
             log.info("Reading: %s", reading)
-            self.now.wand_reading(reading)
+            self.now.received(reading)
 
     def set_status(self, state: str, text: str) -> None:
         log.info("Status: %s", text)

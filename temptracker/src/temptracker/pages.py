@@ -12,10 +12,11 @@ from toga.style import Pack
 
 from . import chart, stats, theme
 from .dates import when
+from .health_thermometer import RECENT, is_repeat
 from .importer import ImportError_, import_json
 from .store import LOCATIONS, Person, Reading
 from .units import C, DEFAULT_HIGH_C, F, format_temp, from_celsius, label, plausible, to_celsius
-from .wand import Reading as WandReading, is_replay
+from .wand import Reading as Received, is_replay
 
 log = logging.getLogger("temptracker")
 
@@ -132,7 +133,7 @@ def location_choice(selected: str = "forehead") -> toga.Selection:
 
 
 def status_color(state: str) -> str:
-    """The color of the dot beside the Wand's connection status."""
+    """The color of the dot beside the thermometer's connection status."""
     return {
         "connecting": theme.ACCENT,
         "connected": theme.NORMAL,
@@ -144,7 +145,7 @@ def status_color(state: str) -> str:
 class NowPage(Page):
     def __init__(self, app):
         super().__init__(app)
-        #: The reading the Wand saved during this run, which Undo removes.
+        #: The reading a thermometer saved during this run, which Undo removes.
         self.last: Reading | None = None
         #: The reading on the card: `last`, or else the latest one saved.
         self.shown: Reading | None = None
@@ -184,24 +185,34 @@ class NowPage(Page):
         value = self.app.store.get("active_person", "")
         return int(value) if value else None
 
-    def wand_reading(self, wand_reading: WandReading) -> None:
-        if wand_reading.value is None or not plausible(wand_reading.value, wand_reading.unit):
-            what = "isn't a temperature" if wand_reading.value is None else "can't be a body temperature"
-            log.info("Not saving %r from the Wand: it %s", wand_reading.text, what)
-            self.kicker.text = "NOT SAVED"
-            self.big.text = str(wand_reading)
-            self.big.style.color = theme.ACCENT
-            self.caption.text = theme.wrap(f"The thermometer sent “{wand_reading}”, which {what}. Not saved.", theme.CARD_INSET)
+    def received(self, received: Received) -> None:
+        now = datetime.now(timezone.utc)
+        if received.taken:
+            repeat = is_repeat(received, self.app.store)
+        else:
+            repeat = is_replay(received, self.app.store.latest_wand_reading(), now)
+        if repeat:
+            log.info("Ignoring a reading that was sent before: %s", received)
             return
-        if is_replay(wand_reading, self.app.store.latest_wand_reading(), datetime.now(timezone.utc)):
-            log.info("Ignoring the Wand replaying a reading already saved: %s", wand_reading)
+        if received.value is None:
+            problem = "isn't a temperature"
+        elif not plausible(received.value, received.unit):
+            problem = "can't be a body temperature"
+        elif received.taken and abs(now - received.taken) > RECENT:
+            problem = f"it says was taken {when(received.taken)}"
+        else:
+            self.last = self.app.store.save_reading(Reading(
+                id=None, person_id=self.person.person_id, taken=received.taken or now,
+                value=received.value, unit=received.unit, location=self.location.value.key,
+                source=received.source,
+            ))
+            self.app.changed()
             return
-        reading = self.app.store.save_reading(Reading(
-            id=None, person_id=self.person.person_id, taken=datetime.now(timezone.utc),
-            value=wand_reading.value, unit=wand_reading.unit, location=self.location.value.key, source="wand",
-        ))
-        self.last = reading
-        self.app.changed()
+        log.info("Not saving %r: %s", received.text, problem)
+        self.kicker.text = "NOT SAVED"
+        self.big.text = str(received)
+        self.big.style.color = theme.ACCENT
+        self.caption.text = theme.wrap(f"The thermometer sent “{received}”, which {problem}. Not saved.", theme.CARD_INSET)
 
     def show_last(self) -> None:
         saved = self.app.store.reading(self.last.id) if self.last else None
@@ -508,11 +519,11 @@ class ReadingForm(Page):
         self.note = toga.MultilineTextInput(value=reading.note if reading else "", placeholder="Symptoms, medicine…",
                                             style=Pack(height=110))
         self.error = toga.Label("", style=Pack(color=theme.HIGH))
-        source = {"wand": "From the thermometer", "manual": "Added by hand", "import": "Imported"}
+        source = {"manual": "Added by hand", "import": "Imported"}
         widgets = [
             back_button(self, "‹ Cancel"),
             theme.title("Edit reading" if reading else "Add a reading"),
-            theme.note(source.get(reading.source, "") if reading else "For readings from another thermometer."),
+            theme.note(source.get(reading.source, "From the thermometer") if reading else "For readings from another thermometer."),
             theme.field("For", self.person.widget),
             theme.field("Temperature", self.value),
             theme.field("Unit", self.unit),
@@ -586,8 +597,9 @@ class SettingsPage(Page):
             theme.button("Import from a file…", self.import_file),
             self.import_status,
             theme.heading("About"),
-            theme.note(f"{app.formal_name} {app.version}. Works with the ThermoWorks WAND Blue. "
-                       "Not made by or affiliated with ThermoWorks."),
+            theme.note(f"{app.formal_name} {app.version}. Works with the ThermoWorks WAND Blue "
+                       "and the Beurer FT 95, and should work with other thermometers that use Bluetooth's "
+                       "Health Thermometer service. Not made by or affiliated with ThermoWorks or Beurer."),
             scroll=True,
         )
 
